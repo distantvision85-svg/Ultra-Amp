@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "3.0",
+  "deckId": "swing_radio_1930s",
+  "displayName": "1930s Swing Radio",
+  "brand": "ULTRA-AMP",
+  "referenceGrid": {
+    "width": 1080,
+    "height": 2400
+  },
+  "budgets": {
+    "archiveMaxMb": 25,
+    "bitmapHeapMaxMb": 80,
+    "targetFps": 60,
+    "celAnimationFps": 24
+  },
+  "tokens": {
+    "surface": {
+      "walnutCabinetDark": "#3A2214",
+      "bakeliteMahogany": "#26150C",
+      "brassTrimPrimary": "#C5A059",
+      "brassTrimShadow": "#7A5D28",
+      "speakerClothGold": "#9E8150",
+      "ivoryKeyBase": "#EFE6D0",
+      "sepiaScreenBg": "#DFD3B8"
+    },
+    "accent": {
+      "amberGlowActive": "#FFAE42",
+      "neonTubePlasma": "#FF5A1F",
+      "neonTubeCore": "#FFD27D",
+      "vuNeedleCrimson": "#B52A1C"
+    },
+    "text": {
+      "ivoryPrimary": "#F6EBD4",
+      "walnutInkDark": "#24160E",
+      "brassMuted": "#B89A63"
+    },
+    "typography": {
+      "headerPlate": "Art Deco Condensed Bold (Pre-baked WebP ULTRA-AMP)",
+      "dialReadout": "Condensed Geometric Sans Uppercase 14sp",
+      "controlLabels": "Condensed Bold Sans Uppercase 11sp-12sp"
+    }
+  },
+  "layers": [
+    {
+      "zIndex": 0,
+      "id": "chassis_clean",
+      "asset": "assets/chassis_walnut_clean.webp",
+      "bounds": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 1.0,
+        "h": 1.0
+      }
+    },
+    {
+      "zIndex": 1,
+      "id": "meter_bay_10_tube",
+      "description": "Dual L/R analog VU needles flanking 10-band IN-13 neon plasma tubes (32Hz-16kHz)",
+      "bounds": {
+        "x": 0.2,
+        "y": 0.135,
+        "w": 0.6,
+        "h": 0.095
+      },
+      "subElements": {
+        "leftNeedleMeter": {
+          "x": 0.21,
+          "y": 0.145,
+          "w": 0.18,
+          "h": 0.075
+        },
+        "centerEqTubes10x": {
+          "x": 0.4,
+          "y": 0.145,
+          "w": 0.2,
+          "h": 0.075,
+          "bandsHz": [
+            32,
+            64,
+            125,
+            250,
+            500,
+            1000,
+            2000,
+            4000,
+            8000,
+            16000
+          ]
+        },
+        "rightNeedleMeter": {
+          "x": 0.61,
+          "y": 0.145,
+          "w": 0.18,
+          "h": 0.075
+        }
+      }
+    },
+    {
+      "zIndex": 2,
+      "id": "main_viewport",
+      "description": "Curved sepia glass stage for 24 FPS rubber-hose band, video reel, or visualizer",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.28,
+        "w": 0.84,
+        "h": 0.365
+      }
+    },
+    {
+      "zIndex": 3,
+      "id": "glass_reflection_overlay",
+      "asset": "assets/sepia_glass_bevel_overlay.webp",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.28,
+        "w": 0.84,
+        "h": 0.365
+      }
+    },
+    {
+      "zIndex": 4,
+      "id": "radio_dial_ticker",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.668,
+        "w": 0.84,
+        "h": 0.06
+      }
+    },
+    {
+      "zIndex": 5,
+      "id": "brass_scrub_bar",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.742,
+        "w": 0.84,
+        "h": 0.036
+      }
+    },
+    {
+      "zIndex": 6,
+      "id": "transport_keys",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.795,
+        "w": 0.84,
+        "h": 0.085
+      },
+      "minTouchDp": 48,
+      "buttons": [
+        "PREV",
+        "PLAY/PAUSE",
+        "NEXT",
+        "SHUFFLE",
+        "REPEAT"
+      ]
+    },
+    {
+      "zIndex": 7,
+      "id": "bottom_nav_bar",
+      "bounds": {
+        "x": 0.08,
+        "y": 0.908,
+        "w": 0.84,
+        "h": 0.062
+      },
+      "minTouchDp": 48,
+      "tabs": [
+        "DECK",
+        "LIBRARY",
+        "DEVICES",
+        "EQ",
+        "CHAT"
+      ]
+    }
+  ],
+  "cleanPlateAssets": [
+    {
+      "id": "chassis_walnut_clean",
+      "file": "assets/chassis_walnut_clean.webp",
+      "px": "1080x2400",
+      "maxKb": 420
+    },
+    {
+      "id": "sepia_glass_bevel_overlay",
+      "file": "assets/sepia_glass_bevel_overlay.webp",
+      "px": "908x876",
+      "maxKb": 140
+    },
+    {
+      "id": "vu_needle_sprite",
+      "file": "assets/vu_needle.webp",
+      "px": "64x180",
+      "maxKb": 12
+    },
+    {
+      "id": "in13_tube_unlit",
+      "file": "assets/in13_tube_unlit.webp",
+      "px": "32x160",
+      "maxKb": 10
+    },
+    {
+      "id": "in13_tube_plasma_glow",
+      "file": "assets/in13_tube_plasma_glow.webp",
+      "px": "32x160",
+      "maxKb": 14
+    },
+    {
+      "id": "bakelite_knob_base",
+      "file": "assets/bakelite_knob_base.webp",
+      "px": "240x240",
+      "maxKb": 38
+    },
+    {
+      "id": "bakelite_knob_specular",
+      "file": "assets/bakelite_knob_specular.webp",
+      "px": "240x240",
+      "maxKb": 18
+    },
+    {
+      "id": "ivory_key_states",
+      "file": "assets/ivory_key_states.webp",
+      "px": "512x256",
+      "maxKb": 45
+    }
+  ],
+  "animationDefaults": {
+    "rubberHoseBand": "HIGH",
+    "celStep24Fps": true,
+    "eqTubeWave10x": true,
+    "filmGrainAndVinylCrackle": true,
+    "pauseIdleStance": "HOLD_POSE",
+    "hapticsAnd24BitEngine": true
+  },
+  "customText": {
+    "label": "CUSTOM RADIO CALLSIGN",
+    "maxChars": 12,
+    "defaultValue": "W-KINETIC 32",
+    "presetChipsEnabled": false
+  },
+  "connectivity": {
+    "btNearbyChat": true,
+    "multiBtSync": [
+      "AURACAST_LE_AUDIO",
+      "NEARBY_PARTY_SYNC"
+    ]
+  },
+  "shortLabel": "SWING 30S",
+  "category": "VINTAGE RADIO",
+  "description": "1930s Swing Radio \u2014 Walnut cabinet, 10-band IN-13 neon plasma tubes, and 24 FPS rubber-hose jazz band.",
+  "material": "WALNUT_BRASS",
+  "bezelProfile": "CHAMFERED_BULKHEAD",
+  "visualizerVariant": "MIRROR_LED_10",
+  "navigation": {
+    "tabs": [
+      "DECK",
+      "LIBRARY",
+      "DEVICES",
+      "EQ",
+      "CHAT"
+    ]
+  }
+}
