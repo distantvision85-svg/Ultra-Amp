@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "3.0",
+  "deckId": "graffiti_cypher",
+  "displayName": "Graffiti Cypher",
+  "shortLabel": "CYPHER",
+  "category": "STREET BOOMBOX",
+  "brand": "ULTRA-AMP",
+  "description": "Graffiti Cypher — Heavyweight street boombox chassis, 10-band EQ rail, breakdance crew stage, and live custom spray tag.",
+  "material": "OBSIDIAN_STEEL",
+  "bezelProfile": "RIVETED_INDUSTRIAL",
+  "visualizerVariant": "SPECTRUM_BARS",
+  "referenceGrid": {
+    "width": 1080,
+    "height": 2400
+  },
+  "budgets": {
+    "archiveMaxMb": 25,
+    "bitmapHeapMaxMb": 80,
+    "targetFps": 60,
+    "celAnimationFps": 24
+  },
+  "tokens": {
+    "surface": {
+      "concreteChassisDark": "#1B1D22",
+      "boomboxGunmetal": "#2B2F38",
+      "steelTrimPrimary": "#94A3B8",
+      "brickWallScreenBg": "#14161B"
+    },
+    "accent": {
+      "sprayCyan": "#22D3EE",
+      "sprayMagenta": "#F43F5E",
+      "chromeGold": "#FACC15"
+    },
+    "text": {
+      "chalkPrimary": "#F8FAFC",
+      "concreteMuted": "#94A3B8"
+    }
+  },
+  "navigation": {
+    "tabs": ["DECK", "LIBRARY", "DEVICES", "EQ", "CHAT"]
+  },
+  "settings": {
+    "customTextField": "CUSTOM SPRAY TAG",
+    "animationOptions": ["BREAKDANCE_CREW", "SPRAY_ARTIST", "VU_BOUNCE", "HOLD_POSE_IDLE"]
+  },
+  "connectivity": {
+    "btNearbyChat": true,
+    "multiBtSync": true
+  },
+  "layers": [
+    {
+      "zIndex": 0,
+      "id": "chassis_clean",
+      "asset": "assets/chassis_heavyweight_clean.webp",
+      "bounds": { "x": 0.0, "y": 0.0, "w": 1.0, "h": 1.0 }
+    },
+    {
+      "zIndex": 1,
+      "id": "meter_bay_10_band",
+      "bounds": { "x": 0.08, "y": 0.13, "w": 0.84, "h": 0.095 }
+    },
+    {
+      "zIndex": 2,
+      "id": "main_viewport",
+      "bounds": { "x": 0.06, "y": 0.25, "w": 0.88, "h": 0.39 }
+    },
+    {
+      "zIndex": 3,
+      "id": "transport_keys",
+      "bounds": { "x": 0.06, "y": 0.78, "w": 0.88, "h": 0.09 },
+      "minTouchDp": 48
+    },
+    {
+      "zIndex": 4,
+      "id": "bottom_nav_bar",
+      "bounds": { "x": 0.04, "y": 0.89, "w": 0.92, "h": 0.085 },
+      "minTouchDp": 48
+    }
+  ]
+}

@@ -95,6 +95,43 @@ def validate_deck_spec(
     if not isinstance(spec, dict):
         return ([f"{source_label}: root JSON must be an object"], warnings)
 
+    # Support Ultra-Amp v3.0 Visual-to-Code theme.uadeck.json manifests natively
+    schema_ver = str(spec.get("schemaVersion") or "").strip()
+    if schema_ver.startswith("3.") and spec.get("deckId"):
+        deck_id = str(spec.get("deckId") or "").strip().lower()
+        if not re.match(r"^[a-z0-9][a-z0-9_-]{1,48}$", deck_id):
+            errors.append(f"{source_label}: invalid v3.0 deckId '{deck_id}'")
+        if not str(spec.get("displayName") or "").strip():
+            errors.append(f"{source_label}: missing non-empty v3.0 displayName")
+        if str(spec.get("brand") or "").strip().upper() != "ULTRA-AMP":
+            errors.append(f"{source_label}: v3.0 brand must be 'ULTRA-AMP'")
+        budgets = spec.get("budgets") or {}
+        if int(budgets.get("archiveMaxMb", 25)) > 25:
+            errors.append(f"{source_label}: budgets.archiveMaxMb exceeds 25 MB cap")
+        if int(budgets.get("bitmapHeapMaxMb", 80)) > 80:
+            errors.append(f"{source_label}: budgets.bitmapHeapMaxMb exceeds 80 MB cap")
+        nav_tabs = [str(t).strip().upper() for t in (spec.get("navigation") or {}).get("tabs", [])]
+        for req_tab in ("DECK", "LIBRARY", "DEVICES", "EQ", "CHAT"):
+            if req_tab not in nav_tabs:
+                errors.append(f"{source_label}: navigation.tabs missing required v3.0 tab '{req_tab}'")
+        layers = spec.get("layers") or []
+        if not isinstance(layers, list) or not layers:
+            errors.append(f"{source_label}: v3.0 manifest must define at least one layer")
+        seen_ids = set()
+        for layer in layers:
+            lid = str(layer.get("id") or "").strip()
+            if not lid or lid in seen_ids:
+                errors.append(f"{source_label}: duplicate or blank layer id '{lid}'")
+            seen_ids.add(lid)
+            b = layer.get("bounds") or {}
+            x, y, w, h = float(b.get("x", -1)), float(b.get("y", -1)), float(b.get("w", 0)), float(b.get("h", 0))
+            if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0 and w > 0.0 and h > 0.0 and (x + w) <= 1.001 and (y + h) <= 1.001):
+                errors.append(f"{source_label}: layer '{lid}' bounds out of 0..1 range")
+            min_touch = int(layer.get("minTouchDp", 0))
+            if 0 < min_touch < 48:
+                errors.append(f"{source_label}: layer '{lid}' minTouchDp ({min_touch}) violates >= 48dp floor")
+        return (errors, warnings)
+
     archetype = str(spec.get("archetype") or "").strip().upper()
     if archetype == "SKIN_1TO1":
         errors.append(
