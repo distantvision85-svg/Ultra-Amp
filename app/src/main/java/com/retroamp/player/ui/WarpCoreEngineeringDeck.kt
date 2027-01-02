@@ -490,23 +490,26 @@ fun WarpCoreEngineeringDeck(
                 }
             )
 
-            // 6. BOTTOM ENGINEERING FOOTER BEZEL (TAPPABLE FOR SUB-SPACE QUEUE)
+            // 6. UNIFIED V3.0 5-TAB BOTTOM NAVIGATION BEZEL (DECK | LIBRARY | DEVICES | EQ | CHAT)
             WcBottomEngineeringBezel(
                 trackCount = indexedTracks.size,
-                queueOpen = overlayMode == WarpOverlayMode.QUEUE,
+                activeOverlay = overlayMode,
+                showChat = showChat,
                 bulkheadTop = bulkheadTop,
                 bulkheadBot = bulkheadBot,
                 steelRib = steelRib,
                 warpCyan = warpCyan,
                 engGold = engGold,
                 telemetryMuted = telemetryMuted,
+                onSelectDeck = { overlayMode = WarpOverlayMode.NONE },
                 onToggleQueue = {
-                    overlayMode = if (overlayMode == WarpOverlayMode.QUEUE) {
-                        WarpOverlayMode.NONE
-                    } else {
-                        WarpOverlayMode.QUEUE
-                    }
-                }
+                    overlayMode = if (overlayMode == WarpOverlayMode.QUEUE) WarpOverlayMode.NONE else WarpOverlayMode.QUEUE
+                },
+                onOpenDevices = onOpenDeviceScanner,
+                onToggleEq = {
+                    overlayMode = if (overlayMode == WarpOverlayMode.AUDIO_COIL) WarpOverlayMode.NONE else WarpOverlayMode.AUDIO_COIL
+                },
+                onToggleChat = onToggleChat
             )
         }
     }
@@ -822,7 +825,8 @@ private fun WcWarpCoreChamber(
                 bitmap = coreImg,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                alpha = if (isPlaying) (0.86f + bassEnergy * 0.14f).coerceIn(0.86f, 1f) else 0.76f,
+                // v3.0 HOLD POSE invariant: maintain full-visibility reactor presence when paused/stopped.
+                alpha = if (isPlaying) (0.94f + bassEnergy * 0.06f).coerceIn(0.94f, 1f) else 0.95f,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxWidth(0.32f)
@@ -1581,7 +1585,7 @@ private fun WcNowPlayingModule(
 ) {
     val latestSeek by rememberUpdatedState(onSeekFraction)
 
-    val titleText = activeTrack?.title?.takeIf { it.isNotBlank() }?.uppercase() ?: "WARP CORE RESONANCE"
+    val titleText = activeTrack?.title?.takeIf { it.isNotBlank() }?.uppercase() ?: "STARSHIP REACTOR CORE"
     val artistText = activeTrack?.artist?.takeIf { it.isNotBlank() && it != "Unknown Artist" }?.uppercase()
         ?: "DEEP SPACE FREQUENCY LABS"
     val sectorText = activeLyric?.takeIf { it.isNotBlank() }?.uppercase()
@@ -2192,75 +2196,70 @@ private fun WcSecondaryPill(
 // 6. BOTTOM ENGINEERING FOOTER BEZEL (ANGLED TRAPEZOID + HAZARD STRIPES)
 // ============================================================================
 @Composable
+/**
+ * Unified v3.0 5-tab engineering bottom navigation bar (DECK | LIBRARY | DEVICES | EQ | CHAT).
+ */
 private fun WcBottomEngineeringBezel(
     trackCount: Int,
-    queueOpen: Boolean,
+    activeOverlay: WarpOverlayMode,
+    showChat: Boolean,
     bulkheadTop: Color,
     bulkheadBot: Color,
     steelRib: Color,
     warpCyan: Color,
     engGold: Color,
     telemetryMuted: Color,
-    onToggleQueue: () -> Unit
+    onSelectDeck: () -> Unit,
+    onToggleQueue: () -> Unit,
+    onOpenDevices: () -> Unit,
+    onToggleEq: () -> Unit,
+    onToggleChat: () -> Unit
 ) {
-    Box(
+    data class WcNavTab(val label: String, val active: Boolean, val accent: Color, val onClick: () -> Unit)
+    val tabs = listOf(
+        WcNavTab("DECK", activeOverlay == WarpOverlayMode.NONE && !showChat, warpCyan, onSelectDeck),
+        WcNavTab("LIBRARY", activeOverlay == WarpOverlayMode.QUEUE, engGold, onToggleQueue),
+        WcNavTab("DEVICES", false, warpCyan, onOpenDevices),
+        WcNavTab("EQ", activeOverlay == WarpOverlayMode.AUDIO_COIL, engGold, onToggleEq),
+        WcNavTab("CHAT", showChat, warpCyan, onToggleChat)
+    )
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(24.dp)
-            .clickable { onToggleQueue() },
-        contentAlignment = Alignment.Center
+            .height(38.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Brush.verticalGradient(listOf(bulkheadTop, bulkheadBot)))
+            .border(1.dp, steelRib.copy(alpha = 0.85f), RoundedCornerShape(8.dp))
+            .padding(horizontal = 4.dp, vertical = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            val slant = 16.dp.toPx()
-
-            // Base steel strip
-            drawRect(
-                brush = Brush.verticalGradient(listOf(bulkheadBot, Color(0xFF07111C))),
-                topLeft = Offset(0f, h * 0.45f),
-                size = Size(w, h * 0.55f)
-            )
-
-            // Center raised trapezoidal plate
-            val trap = Path().apply {
-                moveTo(w * 0.14f, h)
-                lineTo(w * 0.14f + slant, 2f)
-                lineTo(w * 0.86f - slant, 2f)
-                lineTo(w * 0.86f, h)
-                close()
-            }
-            drawPath(trap, Brush.verticalGradient(listOf(bulkheadTop, bulkheadBot)))
-            drawPath(
-                trap,
-                if (queueOpen) warpCyan else steelRib.copy(alpha = 0.85f),
-                style = Stroke(width = 1.2.dp.toPx())
-            )
-
-            // Left & Right Gold Diagonal Hazard Stripes
-            for (k in 0 until 2) {
-                val lx = 14.dp.toPx() + k * 10.dp.toPx()
-                drawLine(engGold, Offset(lx, h * 0.18f), Offset(lx + 6.dp.toPx(), h * 0.58f), strokeWidth = 3.2.dp.toPx())
-                val rx = w - 14.dp.toPx() - k * 10.dp.toPx()
-                drawLine(engGold, Offset(rx, h * 0.18f), Offset(rx - 6.dp.toPx(), h * 0.58f), strokeWidth = 3.2.dp.toPx())
+        tabs.forEach { tab ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (tab.active) tab.accent.copy(alpha = 0.22f) else Color(0xFF07111C))
+                    .border(
+                        width = if (tab.active) 1.2.dp else 0.8.dp,
+                        color = if (tab.active) tab.accent else steelRib.copy(alpha = 0.55f),
+                        shape = RoundedCornerShape(6.dp)
+                    )
+                    .clickable { tab.onClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (tab.label == "LIBRARY" && trackCount > 0) "LIB($trackCount)" else tab.label,
+                    color = if (tab.active) tab.accent else telemetryMuted,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 8.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
-
-        Text(
-            text = if (queueOpen) {
-                "▼ RETURN TO WARP CORE // QUEUE ($trackCount)"
-            } else {
-                "ENGINEERING SOUND INTERFACE // SUB-SPACE HARMONICS [$trackCount]"
-            },
-            color = if (queueOpen) warpCyan else telemetryMuted,
-            fontFamily = FontFamily.Monospace,
-            fontWeight = FontWeight.Bold,
-            fontSize = 7.4.sp,
-            letterSpacing = 0.4.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 36.dp)
-        )
     }
 }
 
@@ -2290,7 +2289,7 @@ private fun WcAudioCoilOverlay(
     onClose: () -> Unit
 ) {
     val latestVol by rememberUpdatedState(onVolumeChange)
-    val bandCount = minOf(5, eqBandLevels.size.coerceAtLeast(5))
+    val bandCount = eqBandLevels.size.coerceIn(5, 10)
 
     Box(
         modifier = Modifier
@@ -2422,7 +2421,8 @@ private fun WcAudioCoilOverlay(
             WcOverlayActionPill("FLAT", telemetrySlate, onFlatReset)
         }
 
-        // 5-Band Vertical Interactive EQ Faders
+        // 10-Band Vertical Interactive EQ Faders wired to AudioEqController
+        val defaultLabels = listOf("60", "170", "310", "600", "1k", "3k", "6k", "12k", "14k", "16k")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2430,12 +2430,12 @@ private fun WcAudioCoilOverlay(
                 .clip(RoundedCornerShape(8.dp))
                 .background(Color(0xFF07111D))
                 .border(1.dp, steelRib.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
-                .padding(horizontal = 8.dp, vertical = 10.dp),
+                .padding(horizontal = 4.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             for (i in 0 until bandCount) {
                 val lvl = eqBandLevels.getOrElse(i) { 0f }.coerceIn(-1f, 1f)
-                val label = eqBandLabels.getOrElse(i) { listOf("60Hz", "230Hz", "910Hz", "4kHz", "14kHz")[i] }
+                val label = eqBandLabels.getOrElse(i) { defaultLabels.getOrElse(i) { "${i + 1}" } }
                 val latestEq by rememberUpdatedState(onEqBandChange)
 
                 Column(
@@ -2580,7 +2580,7 @@ private fun WcSubSpaceQueueOverlay(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "SUB-SPACE QUEUE (${indexedTracks.size})",
+                text = "REACTOR QUEUE (${indexedTracks.size})",
                 color = warpCyan,
                 fontFamily = WarpCoreFont,
                 fontWeight = FontWeight.ExtraBold,

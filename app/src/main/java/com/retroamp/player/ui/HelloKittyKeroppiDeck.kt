@@ -292,7 +292,7 @@ fun HelloKittyKeroppiDeck(
                 onTapStage = {
                     keroppiHopTick++
                     kittyBowTick++
-                    lastActionLabel = if (isPlaying) "KEROPPI HOP ♪" else "HELLO KITTY × KEROPPI"
+                    lastActionLabel = if (isPlaying) "POND HOP ♪" else "GARDEN DUO STUDIO"
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -463,6 +463,55 @@ fun HelloKittyKeroppiDeck(
                     onOpenPlaylistDialog = onOpenPlaylistDialog
                 )
             }
+
+            // 8. UNIFIED V3.0 5-TAB BOTTOM NAVIGATION BAR (DECK | LIBRARY | DEVICES | EQ | CHAT)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color(0xFFFFF5F8))
+                    .border(1.5.dp, HkkColors.SakuraPink.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val navItems = listOf(
+                    Triple("DECK", activeDrawer == "NONE" && !showChat) { activeDrawer = "NONE" },
+                    Triple("LIBRARY", activeDrawer == "QUEUE") {
+                        activeDrawer = if (activeDrawer == "QUEUE") "NONE" else "QUEUE"
+                    },
+                    Triple("DEVICES", false, onOpenDeviceScanner),
+                    Triple("EQ", activeDrawer == "EQ") {
+                        activeDrawer = if (activeDrawer == "EQ") "NONE" else "EQ"
+                    },
+                    Triple("CHAT", showChat, onToggleChat)
+                )
+                navItems.forEach { (label, active, onClick) ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (active) HkkColors.SakuraPink else Color.White)
+                            .border(
+                                1.dp,
+                                if (active) HkkColors.CherryRed else HkkColors.SakuraPink.copy(alpha = 0.45f),
+                                RoundedCornerShape(10.dp)
+                            )
+                            .clickable { onClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (active) Color.White else HkkColors.InkDark,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 8.5.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -522,7 +571,7 @@ private fun HkkHeaderBar(
                     maxLines = 1
                 )
                 Text(
-                    text = "HELLO KITTY × KEROPPI",
+                    text = "GARDEN DUO STUDIO",
                     color = HkkColors.InkMuted,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -536,7 +585,7 @@ private fun HkkHeaderBar(
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
             HkkSpringMiniPill("VIS", Color(0xFF10B981), Color.White, false, RoundedCornerShape(10.dp), onOpenFullscreenVis)
             if (communityEnabled) {
-                HkkSpringMiniPill("COM", HkkColors.SakuraPink, Color.White, showChat, CircleShape, onToggleChat)
+                HkkSpringMiniPill("CHAT", HkkColors.SakuraPink, Color.White, showChat, CircleShape, onToggleChat)
             }
             HkkSpringMiniPill("CFG", HkkColors.GoldSpark, HkkColors.InkDark, false, CutCornerShape(6.dp), onOpenPrefs)
             HkkSpringMiniPill("✕", HkkColors.CherryRed, Color.White, false, RoundedCornerShape(7.dp), onCloseApp)
@@ -810,7 +859,7 @@ private fun HkkNowPlayingConsole(
                 )
                 Text(
                     text = activeLyric?.takeIf { it.isNotBlank() }
-                        ?: (activeTrack?.artist?.ifBlank { "ULTRA-AMP HI-FI" } ?: "HELLO KITTY × KEROPPI EDITION"),
+                        ?: (activeTrack?.artist?.ifBlank { "ULTRA-AMP HI-FI" } ?: "GARDEN DUO HI-FI"),
                     color = Color(0xFFFFB8D2),
                     fontFamily = FontFamily.Monospace,
                     fontSize = 8.5.sp,
@@ -1588,7 +1637,7 @@ private fun HkkEqDrawer(
                 .height(92.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            val count = minOf(eqBandLabels.size, eqBandLevels.size, 5)
+            val count = minOf(eqBandLabels.size, eqBandLevels.size, 10)
             for (i in 0 until count) {
                 HkkVerticalEqFader(
                     label = eqBandLabels[i],

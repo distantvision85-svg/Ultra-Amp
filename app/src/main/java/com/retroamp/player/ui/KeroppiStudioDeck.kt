@@ -602,14 +602,8 @@ fun KeroppiStudioDeck(
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
                         // 2A. OUTER BAMBOO FRAME WRAPPING CLEANLY OUTSIDE THE ANIMATED POND DISPLAY
-                        val miniFrogEmerge by animateFloatAsState(
-                            targetValue = if (isPlaying) 1f else 0f,
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            ),
-                            label = "miniFrogEmerge"
-                        )
+                        // v3.0 HOLD POSE invariant: Pond Band actors remain at full opacity when paused/stopped.
+                        val miniFrogEmerge = 1f
                         val mainTapAnim by animateFloatAsState(
                             targetValue = mainFrogTapBoost,
                             animationSpec = spring(
@@ -2049,7 +2043,8 @@ fun KeroppiStudioDeck(
                                 }
                             }
                         } else {
-                            val defaultLabels = listOf("60Hz", "230Hz", "910Hz", "4kHz", "14kHz")
+                            val defaultLabels = listOf("60", "170", "310", "600", "1k", "3k", "6k", "12k", "14k", "16k")
+                            val bandCount = eqBandLevels.size.coerceIn(5, 10)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -2058,15 +2053,15 @@ fun KeroppiStudioDeck(
                             ) {
                                 Column(
                                     modifier = Modifier
-                                        .width(28.dp)
+                                        .width(24.dp)
                                         .fillMaxHeight()
                                         .padding(top = 13.dp, bottom = 3.dp),
                                     verticalArrangement = Arrangement.SpaceBetween,
                                     horizontalAlignment = Alignment.End
                                 ) {
-                                    Text("+12dB", color = inkSecondary, fontSize = 7.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
-                                    Text("0dB", color = inkSecondary, fontSize = 7.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
-                                    Text("-12dB", color = inkSecondary, fontSize = 7.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
+                                    Text("+12", color = inkSecondary, fontSize = 6.5.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
+                                    Text("0dB", color = inkSecondary, fontSize = 6.5.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
+                                    Text("-12", color = inkSecondary, fontSize = 6.5.sp, fontWeight = FontWeight.Bold, fontFamily = PondGardenFont)
                                 }
 
                                 Row(
@@ -2075,8 +2070,8 @@ fun KeroppiStudioDeck(
                                         .fillMaxHeight(),
                                     horizontalArrangement = Arrangement.SpaceEvenly
                                 ) {
-                                    for (bandIdx in 0 until 5) {
-                                        val label = eqBandLabels.getOrElse(bandIdx) { defaultLabels[bandIdx] }
+                                    for (bandIdx in 0 until bandCount) {
+                                        val label = eqBandLabels.getOrElse(bandIdx) { defaultLabels.getOrElse(bandIdx) { "${bandIdx + 1}" } }
                                         val level = eqBandLevels.getOrElse(bandIdx) { 0.5f }.coerceIn(0f, 1f)
                                         KpEqSliderColumn(
                                             label = label,
@@ -2133,30 +2128,35 @@ fun KeroppiStudioDeck(
                         modifier = Modifier.matchParentSize()
                     )
                 }
+                // Unified v3.0 5-tab navigation bar (DECK | LIBRARY | DEVICES | EQ | CHAT)
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceAround,
+                        .padding(horizontal = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    KpBottomNavItem(!showQueueSheet && !showVisOverlay, leafPrimary, woodDark, inkPrimary, creamText, null, {
+                    KpBottomNavItem(!showQueueSheet && !showVisOverlay && !showChat, leafPrimary, woodDark, inkPrimary, creamText, "DECK", {
                         showQueueSheet = false
                         showVisOverlay = false
                     }) { drawKpLilyNavIcon(it) }
 
-                    KpBottomNavItem(showVisOverlay, leafPrimary, woodDark, inkPrimary, creamText, null, {
-                        showVisOverlay = !showVisOverlay
-                        if (showVisOverlay) showQueueSheet = false
-                    }) { drawKpWaveNavIcon(it) }
-
-                    KpBottomNavItem(showQueueSheet, leafPrimary, woodDark, inkPrimary, creamText, if (indexedTracks.isNotEmpty()) "${indexedTracks.size}" else null, {
+                    KpBottomNavItem(showQueueSheet, leafPrimary, woodDark, inkPrimary, creamText, "LIB", {
                         showQueueSheet = !showQueueSheet
                         if (showQueueSheet) showVisOverlay = false
                     }) { drawKpQueueNavIcon(it) }
 
-                    KpBottomNavItem(false, leafPrimary, woodDark, inkPrimary, creamText, null, onOpenPrefs) {
-                        drawKpSlidersNavIcon(it)
+                    KpBottomNavItem(false, leafPrimary, woodDark, inkPrimary, creamText, "DEV", onOpenDeviceScanner) {
+                        drawKpWaveNavIcon(it)
+                    }
+
+                    KpBottomNavItem(showVisOverlay, leafPrimary, woodDark, inkPrimary, creamText, "EQ", {
+                        showVisOverlay = !showVisOverlay
+                        if (showVisOverlay) showQueueSheet = false
+                    }) { drawKpSlidersNavIcon(it) }
+
+                    KpBottomNavItem(showChat, leafPrimary, woodDark, inkPrimary, creamText, "CHAT", onToggleChat) {
+                        drawKpWaveNavIcon(it)
                     }
                 }
             }
@@ -2509,13 +2509,13 @@ private fun KpBottomNavItem(
             .background(if (active) activeBg else Color.Transparent)
             .then(if (active) Modifier.border(1.2.dp, woodDark, RoundedCornerShape(16.dp)) else Modifier)
             .clickable(interactionSource = interactionSource, indication = null) { onClick() }
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 7.dp),
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Canvas(modifier = Modifier.size(20.dp)) { iconDraw(if (active) creamText else idleInk) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Canvas(modifier = Modifier.size(15.dp)) { iconDraw(if (active) creamText else idleInk) }
             if (!badge.isNullOrBlank()) {
-                Text(badge, color = if (active) creamText else idleInk, fontFamily = PondGardenFont, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                Text(badge, color = if (active) creamText else idleInk, fontFamily = PondGardenFont, fontWeight = FontWeight.Bold, fontSize = 8.5.sp, maxLines = 1)
             }
         }
     }

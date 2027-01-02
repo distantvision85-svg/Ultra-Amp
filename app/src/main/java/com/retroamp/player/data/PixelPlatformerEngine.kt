@@ -551,11 +551,14 @@ enum class PixelVisMode(val label: String) {
     }
 }
 
+/**
+ * 10-band EQ preset curves aligned with AudioEqController (60Hz through 16kHz).
+ */
 enum class PixelEqPreset(val label: String, val bands: List<Float>) {
-    FLAT("FLAT", listOf(0.0f, 0.0f, 0.0f, 0.0f, 0.0f)),
-    BASS("BASS", listOf(0.75f, 0.45f, 0.0f, -0.10f, 0.15f)),
-    CHIP("CHIP", listOf(0.35f, -0.25f, 0.20f, 0.65f, 0.45f)),
-    VOCAL("VOCAL", listOf(-0.20f, 0.10f, 0.55f, 0.45f, -0.10f))
+    FLAT("FLAT", listOf(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f)),
+    BASS("BASS", listOf(0.75f, 0.62f, 0.45f, 0.20f, 0.0f, -0.08f, -0.10f, 0.05f, 0.12f, 0.15f)),
+    CHIP("CHIP", listOf(0.35f, 0.10f, -0.25f, -0.10f, 0.20f, 0.42f, 0.65f, 0.58f, 0.50f, 0.45f)),
+    VOCAL("VOCAL", listOf(-0.20f, -0.10f, 0.10f, 0.35f, 0.55f, 0.52f, 0.45f, 0.20f, 0.0f, -0.10f))
 }
 
 object PixelPlatformerPanelLogic {
@@ -571,7 +574,8 @@ object PixelPlatformerPanelLogic {
     fun detectMatchingEqPreset(levels: List<Float>, tolerance: Float = 0.08f): PixelEqPreset? {
         if (levels.size < 5) return null
         return PixelEqPreset.entries.firstOrNull { preset ->
-            preset.bands.indices.all { i ->
+            val count = minOf(levels.size, preset.bands.size)
+            (0 until count).all { i ->
                 abs(levels[i] - preset.bands[i]) <= tolerance
             }
         }

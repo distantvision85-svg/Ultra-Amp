@@ -216,6 +216,11 @@
               "id": "ctrl_prefs",
               "label": "PREFS",
               "action": "OPEN_PREFS"
+            },
+            {
+              "id": "ctrl_chat",
+              "label": "CHAT",
+              "action": "TOGGLE_CHAT"
             }
           ]
         }

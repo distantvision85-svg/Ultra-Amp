@@ -1197,4 +1197,24 @@ class UltraAmpUnitTest {
             ?: java.io.File("app/src/main/res/font/pond_garden_bold.ttf")
         assertTrue("Missing Pond Garden font", fontFile.exists() && fontFile.length() > 10_000L)
     }
+
+    @Test
+    fun builtInDecksAreTrademarkCleanAndTenBandUnified() {
+        val blockedTerms = listOf("keroppi", "hello kitty", "uss resonance", "warp core", "sanrio")
+        com.retroamp.player.ui.FullSkinMode.allPlayerStyles.forEach { mode ->
+            val combined = "${mode.displayName} ${mode.shortLabel}".lowercase()
+            blockedTerms.forEach { term ->
+                assertFalse("FullSkinMode ${mode.name} leaked trademark term '$term'", combined.contains(term))
+            }
+        }
+        com.retroamp.player.ui.PlayerDeckCatalog.specs.forEach { spec ->
+            val combined = "${spec.displayName} ${spec.shortLabel}".lowercase()
+            blockedTerms.forEach { term ->
+                assertFalse("PlayerDeckCatalog id=${spec.id} leaked trademark term '$term'", combined.contains(term))
+            }
+        }
+        com.retroamp.player.data.PixelEqPreset.entries.forEach { preset ->
+            assertEquals("PixelEqPreset.${preset.name} must supply 10 bands", 10, preset.bands.size)
+        }
+    }
 }
