@@ -174,6 +174,7 @@ fun PixelPlatformerDeck(
     eqBandLevels: List<Float>,
     liveBands: List<Float>,
     animPhase: Float,
+    showChat: Boolean = false,
     playlistListState: LazyListState,
     onSelectTrack: (Int) -> Unit,
     onPlayTrack: (Int) -> Unit,
@@ -189,6 +190,7 @@ fun PixelPlatformerDeck(
     onEqBandChange: (Int, Float) -> Unit,
     onOpenFullscreenVis: () -> Unit,
     onOpenPrefs: () -> Unit,
+    onToggleChat: () -> Unit = {},
     onAddFiles: () -> Unit,
     onOpenDeviceScanner: () -> Unit,
     onOpenPlaylistDialog: () -> Unit,
@@ -649,12 +651,26 @@ fun PixelPlatformerDeck(
             PixelDeckRoute.VIDEO_FULLSCREEN -> Unit
         }
 
-        // 3. BOTTOM 4-TAB NAVIGATION DOCK (LIBRARY | PLAYLIST | FX/EQ | SETTINGS)
+        // 3. UNIFIED V3.0 5-TAB NAVIGATION DOCK (DECK | LIBRARY | DEVICES | EQ | CHAT)
         PixelBottomNavDock(
             activeRoute = activeRoute,
+            showChat = showChat,
             pal = pal,
             assets = assets,
-            onSelectRoute = ::toggleRoute
+            onSelectDeck = {
+                clickSfx()
+                activeRoute = PixelDeckRoute.DECK
+            },
+            onSelectLibrary = { toggleRoute(PixelDeckRoute.LIBRARY) },
+            onOpenDevices = {
+                clickSfx()
+                onOpenDeviceScanner()
+            },
+            onSelectEq = { toggleRoute(PixelDeckRoute.FX_EQ) },
+            onToggleChat = {
+                clickSfx()
+                onToggleChat()
+            }
         )
     }
 }
@@ -1346,63 +1362,86 @@ private fun PixelAssetTransportButton(
     }
 }
 
+/**
+ * Unified v3.0 5-tab navigation dock (DECK | LIBRARY | DEVICES | EQ | CHAT) preserving
+ * >= 48dp touch height and crisp 16-bit pixel icon styling.
+ */
 @Composable
 private fun PixelBottomNavDock(
     activeRoute: PixelDeckRoute,
+    showChat: Boolean,
     pal: PixelPalette,
     assets: PixelPlatformerAssetPack,
-    onSelectRoute: (PixelDeckRoute) -> Unit
+    onSelectDeck: () -> Unit,
+    onSelectLibrary: () -> Unit,
+    onOpenDevices: () -> Unit,
+    onSelectEq: () -> Unit,
+    onToggleChat: () -> Unit
 ) {
+    data class PixelNavTab(
+        val label: String,
+        val glyph: String,
+        val iconBmp: androidx.compose.ui.graphics.ImageBitmap?,
+        val selected: Boolean,
+        val onClick: () -> Unit
+    )
     val tabs = listOf(
-        Triple(PixelDeckRoute.LIBRARY, assets.dockLibrary, "LIBRARY"),
-        Triple(PixelDeckRoute.PLAYLIST, assets.dockPlaylist, "PLAYLIST"),
-        Triple(PixelDeckRoute.FX_EQ, assets.dockFxEq, "FX/EQ"),
-        Triple(PixelDeckRoute.SETTINGS, assets.dockSettings, "SETTINGS")
+        PixelNavTab("DECK", "▶", assets.dockPlaylist, activeRoute == PixelDeckRoute.DECK && !showChat, onSelectDeck),
+        PixelNavTab("LIBRARY", "♪", assets.dockLibrary, activeRoute == PixelDeckRoute.LIBRARY || activeRoute == PixelDeckRoute.PLAYLIST, onSelectLibrary),
+        PixelNavTab("DEVICES", "◎", null, false, onOpenDevices),
+        PixelNavTab("EQ", "◈", assets.dockFxEq, activeRoute == PixelDeckRoute.FX_EQ, onSelectEq),
+        PixelNavTab("CHAT", "✉", null, showChat, onToggleChat)
     )
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        tabs.forEach { (route, iconBmp, label) ->
-            val selected = activeRoute == route
+        tabs.forEach { tab ->
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(58.dp)
+                    .height(54.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .background(
-                        if (selected) Brush.verticalGradient(listOf(pal.frameHighlight, pal.framePrimary))
+                        if (tab.selected) Brush.verticalGradient(listOf(pal.frameHighlight, pal.framePrimary))
                         else Brush.verticalGradient(listOf(Color(0xFF284A73), pal.panelBg))
                     )
                     .border(
                         width = 2.dp,
-                        color = if (selected) Color.White else pal.framePrimary,
+                        color = if (tab.selected) Color.White else pal.framePrimary,
                         shape = RoundedCornerShape(6.dp)
                     )
-                    .clickable { onSelectRoute(route) },
+                    .clickable { tab.onClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    if (iconBmp != null) {
+                    if (tab.iconBmp != null) {
                         Image(
-                            bitmap = iconBmp,
-                            contentDescription = label,
+                            bitmap = tab.iconBmp,
+                            contentDescription = tab.label,
                             contentScale = ContentScale.Fit,
                             filterQuality = FilterQuality.None,
                             modifier = Modifier
-                                .size(30.dp)
+                                .size(24.dp)
                                 .clip(RoundedCornerShape(4.dp))
+                        )
+                    } else {
+                        Text(
+                            text = tab.glyph,
+                            color = if (tab.selected) Color(0xFF3A1E04) else pal.frameHighlight,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Black
                         )
                     }
                     Text(
-                        text = label,
-                        color = if (selected) Color(0xFF3A1E04) else pal.frameHighlight,
+                        text = tab.label,
+                        color = if (tab.selected) Color(0xFF3A1E04) else pal.frameHighlight,
                         fontFamily = PixelArcadeFont,
                         fontWeight = FontWeight.Black,
-                        fontSize = 8.sp,
+                        fontSize = 7.5.sp,
                         maxLines = 1
                     )
                 }
@@ -1992,13 +2031,14 @@ private fun PixelEmbeddedFxEqPanel(
                 }
             }
 
-            // 5 Vertical Golden-Orb Faders with dual-side tick marks
+            // 10 Vertical Golden-Orb Faders wired directly to AudioEqController's 10-band DSP
             Row(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                val labels = listOf("60", "230", "910", "3.6K", "14K")
-                for (i in 0 until 5) {
+                val defaultLabels = listOf("60", "170", "310", "600", "1k", "3k", "6k", "12k", "14k", "16k")
+                val bandCount = eqBandLevels.size.coerceIn(5, 10)
+                for (i in 0 until bandCount) {
                     val lvl = eqBandLevels.getOrElse(i) { 0f }.coerceIn(-1f, 1f)
                     Column(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -2013,34 +2053,35 @@ private fun PixelEmbeddedFxEqPanel(
                         ) {
                             Canvas(modifier = Modifier.fillMaxSize()) {
                                 val cx = size.width * 0.5f
-                                val pad = 12.dp.toPx()
+                                val pad = 10.dp.toPx()
                                 val th = (size.height - pad * 2f).coerceAtLeast(16f)
                                 val ty = pad + (1f - (lvl + 1f) * 0.5f) * th
 
                                 for (t in 0..8) {
                                     val y = pad + (t / 8f) * th
-                                    val tw = if (t == 4) 7.dp.toPx() else 4.dp.toPx()
-                                    drawLine(Color(0xFF64748B), Offset(cx - 12.dp.toPx(), y), Offset(cx - 12.dp.toPx() + tw, y), 1.5f)
-                                    drawLine(Color(0xFF64748B), Offset(cx + 12.dp.toPx() - tw, y), Offset(cx + 12.dp.toPx(), y), 1.5f)
+                                    val tw = if (t == 4) 5.dp.toPx() else 3.dp.toPx()
+                                    drawLine(Color(0xFF64748B), Offset(cx - 8.dp.toPx(), y), Offset(cx - 8.dp.toPx() + tw, y), 1.2f)
+                                    drawLine(Color(0xFF64748B), Offset(cx + 8.dp.toPx() - tw, y), Offset(cx + 8.dp.toPx(), y), 1.2f)
                                 }
                                 drawRoundRect(
                                     color = pal.panelBgDeep,
-                                    topLeft = Offset(cx - 3.5.dp.toPx(), pad),
-                                    size = Size(7.dp.toPx(), th),
-                                    cornerRadius = CornerRadius(3.5.dp.toPx(), 3.5.dp.toPx())
+                                    topLeft = Offset(cx - 2.5.dp.toPx(), pad),
+                                    size = Size(5.dp.toPx(), th),
+                                    cornerRadius = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
                                 )
-                                drawCircle(pal.frameShadow, 11.dp.toPx(), Offset(cx, ty))
-                                drawCircle(pal.framePrimary, 9.5.dp.toPx(), Offset(cx, ty))
-                                drawCircle(pal.frameHighlight, 7.dp.toPx(), Offset(cx - 1.dp.toPx(), ty - 1.dp.toPx()))
-                                drawCircle(Color.White, 2.5.dp.toPx(), Offset(cx - 3.dp.toPx(), ty - 3.dp.toPx()))
+                                drawCircle(pal.frameShadow, 7.5.dp.toPx(), Offset(cx, ty))
+                                drawCircle(pal.framePrimary, 6.2.dp.toPx(), Offset(cx, ty))
+                                drawCircle(pal.frameHighlight, 4.5.dp.toPx(), Offset(cx - 0.8.dp.toPx(), ty - 0.8.dp.toPx()))
+                                drawCircle(Color.White, 1.8.dp.toPx(), Offset(cx - 2.dp.toPx(), ty - 2.dp.toPx()))
                             }
                         }
                         Text(
-                            text = eqBandLabels.getOrElse(i) { labels[i] },
+                            text = eqBandLabels.getOrElse(i) { defaultLabels.getOrElse(i) { "${i + 1}" } },
                             color = pal.textBright,
                             fontFamily = PixelArcadeFont,
                             fontWeight = FontWeight.Black,
-                            fontSize = 11.sp
+                            fontSize = 8.sp,
+                            maxLines = 1
                         )
                     }
                 }

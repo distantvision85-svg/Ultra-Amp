@@ -73,11 +73,16 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
+/**
+ * Built-in player deck modes mapped to persisted integer style IDs.
+ * Enum identifiers remain stable for backward compatibility with saved preferences
+ * and legacy pack routing, while user-facing names stay original and Play Store safe.
+ */
 enum class FullSkinMode(val styleId: Int, val displayName: String, val shortLabel: String) {
     NONE(0, "Classic Ultra-Amp", "CLASSIC"),
-    KEROPPI_POND(7, "Keroppi Pond", "KEROPPI"),
-    WARP_CORE_ENGINEERING(8, "USS Resonance Warp Core", "WARP CORE"),
-    HELLO_KITTY_KEROPPI_DUO(9, "Hello Kitty & Keroppi", "HK & KEROPPI"),
+    KEROPPI_POND(7, "Pond Garden Studio", "POND"),
+    WARP_CORE_ENGINEERING(8, "Starship Reactor Core", "REACTOR"),
+    HELLO_KITTY_KEROPPI_DUO(9, "Garden Duo Studio", "GARDEN DUO"),
     PIXEL_PLATFORMER_16BIT(10, "16-Bit Platformer", "16-BIT");
 
     companion object {
@@ -354,6 +359,7 @@ fun UltraAmpFullSkinPlayer(
             eqBandLevels = eqBandLevels,
             liveBands = liveBands,
             animPhase = animPhase,
+            showChat = showChat,
             playlistListState = playlistListState,
             onSelectTrack = onSelectTrack,
             onPlayTrack = onPlayTrack,
@@ -369,6 +375,7 @@ fun UltraAmpFullSkinPlayer(
             onEqBandChange = onEqBandChange,
             onOpenFullscreenVis = onOpenFullscreenVis,
             onOpenPrefs = onOpenPrefs,
+            onToggleChat = onToggleChat,
             onAddFiles = onAddFiles,
             onOpenDeviceScanner = onOpenDeviceScanner,
             onOpenPlaylistDialog = onOpenPlaylistDialog,

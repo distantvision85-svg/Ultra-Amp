@@ -69,9 +69,9 @@ object PlayerDeckCatalog {
         PlayerDeckSpec(
             mode = FullSkinMode.KEROPPI_POND,
             id = 7,
-            displayName = "Keroppi Pond",
-            shortLabel = "KEROPPI",
-            category = "KAWAII",
+            displayName = "Pond Garden Studio",
+            shortLabel = "POND",
+            category = "BOTANICAL",
             chassisStyle = PlayerChassisStyle.PORCELAIN_PASTEL,
             visStyle = PlayerVisStyle.RADIAL_MASCOT_RING,
             eqThumbStyle = PlayerEqThumbStyle.NEON_BAR,
@@ -80,8 +80,8 @@ object PlayerDeckCatalog {
         PlayerDeckSpec(
             mode = FullSkinMode.WARP_CORE_ENGINEERING,
             id = 8,
-            displayName = "USS Resonance Warp Core",
-            shortLabel = "WARP CORE",
+            displayName = "Starship Reactor Core",
+            shortLabel = "REACTOR",
             category = "SCI-FI",
             chassisStyle = PlayerChassisStyle.RIVETED_CYBER_GOTH,
             visStyle = PlayerVisStyle.RIVETED_HUD_WAVE,
@@ -91,9 +91,9 @@ object PlayerDeckCatalog {
         PlayerDeckSpec(
             mode = FullSkinMode.HELLO_KITTY_KEROPPI_DUO,
             id = 9,
-            displayName = "Hello Kitty & Keroppi",
-            shortLabel = "HK & KEROPPI",
-            category = "INTERACTIVE KAWAII",
+            displayName = "Garden Duo Studio",
+            shortLabel = "GARDEN DUO",
+            category = "BOTANICAL DUO",
             chassisStyle = PlayerChassisStyle.PORCELAIN_PASTEL,
             visStyle = PlayerVisStyle.RADIAL_MASCOT_RING,
             eqThumbStyle = PlayerEqThumbStyle.CAT_PAW
